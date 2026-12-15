@@ -1,6 +1,10 @@
 # Triple Concurrence and the Failure of the Planar Gaussian Mixture Mode Conjecture
 
-**David Tarkenton** · Lean 4.35.0 · Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` · [Apache-2.0](LICENSE)
+**David Tarkenton** · December 2026
+
+**[Read the paper (PDF, 16 pages)](paper.pdf)** · [Lean statements](Challenge.lean) · [Proofs](Main.lean)
+
+Lean 4.35.0 · Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` · [Code license (Apache-2.0)](LICENSE)
 
 How many distinct peaks can a mixture of Gaussian densities have? In the plane,
 the conjectured maximum for $k$ components was $k(k+1)/2$. Here is a family
@@ -101,5 +105,5 @@ checked the statements and prior literature, revised the manuscript and ran the
 local checks. No independent human peer review is claimed. See
 [formalization.yaml](formalization.yaml) for attribution, sources and scope.
 
-This repository contains the proof development itself. The manuscript is
-maintained separately.
+The [Apache-2.0 license](LICENSE) covers the Lean project. It does not extend
+to the [manuscript](paper.pdf).
