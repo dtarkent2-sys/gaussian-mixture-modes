@@ -1,0 +1,100 @@
+version: "v0.4"
+
+project:
+  name: "Triple Concurrence and the Failure of the Planar Gaussian Mixture Mode Conjecture"
+  description: >-
+    For every positive integer m, an equally weighted mixture of 3m planar
+    Gaussians with positive definite covariances can have at least
+    binom(3m + 1, 2) + floor(3m²/2) distinct strict local maxima.
+    The ratio of this lower bound to the conjectured count tends to 4/3.
+    A separate five-component construction gives at least 20 modes, compared
+    with the conjectured 15. Both results use a lifting theorem that turns
+    disjoint regions of strong concavity and strict boundary drop for a sum
+    of Gaussian ridges into modes of a nonsingular mixture.
+  authors: ["David Tarkenton"]
+  responsible_maintainers: ["David Tarkenton"]
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.ST, math.CA]
+  msc2020: ["62E10", "26B25"]
+
+sources:
+  - title: "Slab lifting and strict mode lower bounds for 3m and five planar Gaussian components"
+    type: original-proof
+    relationship: other
+    note: >-
+      These statements were developed in the Lean project and subsequently
+      described in the accompanying manuscript, Theorems 1.2–1.4. The origin
+      field describes the development history. Priority is unestablished.
+  - title: "Maximum Number of Modes of Gaussian Mixtures"
+    authors: ["Carlos Améndola", "Alexander Engström", "Christian Haase"]
+    id: "https://arxiv.org/abs/1702.05066v3"
+    type: paper
+    location: "Conjecture 5 and Theorem 6"
+    relationship: background
+    note: >-
+      Records the conjecture attributed to Bernd Sturmfels at AIM in 2011
+      and the general-position construction reaching the planar benchmark.
+      No result from this paper is assumed in the proofs.
+  - title: "At least seven modes in a heteroscedastic three-component bivariate Gaussian mixture"
+    authors: ["Yutaro Kabata", "Hirotaka Matsumoto", "Akifumi Okuno"]
+    id: "https://arxiv.org/abs/2608.01776v2"
+    type: paper
+    location: "Theorem 1"
+    relationship: background
+    note: >-
+      Prior counterexample at k = 3. The m = 1 instance here gives the same
+      numerical lower bound. It does not certify their specific parameters
+      or assert nondegeneracy of the modes.
+related_formalizations: []
+
+status:
+  scope: >-
+    Three existence theorems for equal weights in the plane. The lifting
+    result requires nonparallel directions and certified discs. The two
+    mode-count theorems require no geometric input. No claim of an exact
+    maximum, an upper bound, equal covariances or a higher-dimensional result.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      framework: "Hermes Agent and Proof Finder"
+      tool_setup: >-
+        AI agents developed the constructions, generated and refined Lean
+        proofs with Mathlib, and drafted the accompanying manuscript.
+        The complete model history was not reconstructed.
+    - method: agent
+      framework: "Codex"
+      tool_setup: >-
+        Selected the transitive proof dependencies, ported them to the Lean
+        module system, prepared the registry documentation, checked sources,
+        edited the manuscript and ran local verification.
+  notes: >-
+    David Tarkenton is the human author and responsible maintainer.
+    Substantial mathematical development, proof writing, drafting and
+    checking were automated. No separate human peer review is claimed.
+
+fidelity:
+  divergences: >-
+    The Lean targets count distinct strict local maxima through an injection.
+    The comparison with the conjectured maximum, the limiting ratio, and
+    Corollary 1.5 of the manuscript are informal consequences. Historical
+    claims, numerical illustrations and originality are outside the proofs.
+
+review:
+  status: agent-reviewed
+  reviewers: ["FIN (AI agent)", "Codex (AI agent)"]
+  notes: >-
+    FIN audited the earlier manuscript and proof snapshot. Codex checked the
+    three theorem statements, rebuilt the module port and inspected its axiom
+    dependencies. This describes automated checks before registry review.
+
+alignment:
+  statements:
+    - {source: "Theorem 1.2", lean: slab_lifting_theorem, module: Main, status: proved}
+    - {source: "Theorem 1.3", lean: gmm_modes_2d_two_thirds, module: Main, status: proved}
+    - {source: "Theorem 1.4", lean: gmm_modes_2d_pentagram_20, module: Main, status: proved}
