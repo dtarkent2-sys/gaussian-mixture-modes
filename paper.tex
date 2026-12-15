@@ -1,0 +1,619 @@
+% Compile twice with pdflatex. All figures are generated in this file.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,margin=1in,headheight=15pt,headsep=16pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,fancyhdr}
+\definecolor{ink}{HTML}{162D44}
+\definecolor{sea}{HTML}{056860}
+\definecolor{rust}{HTML}{AE461A}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea]{hyperref}
+\hypersetup{pdftitle={An Infinite Family of Counterexamples to the Planar Gaussian Mixture Mode Conjecture},pdfauthor={David Tarkenton},pdfsubject={Planar Gaussian mixtures and strict local maxima}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{sea}DAVID TARKENTON}
+\fancyhead[R]{\footnotesize\sffamily\color{ink}MODES OF PLANAR GAUSSIAN MIXTURES}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\textfloatsep}{12pt}
+\setlength{\emergencystretch}{1.1em}
+\raggedbottom
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Ctwo}[1]{\binom{#1}{2}}
+\newcommand{\exc}[1]{\left\lfloor 3#1^2/2\right\rfloor}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\pointrow}[5]{$#1$ & $(#2,#3)$ & $#4$ & $#5$\\}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} An Infinite Family of Counterexamples to the\\[5pt]
+Planar Gaussian Mixture Mode Conjecture\par}
+\vspace{12pt}
+{\large David Tarkenton}\\[4pt]
+{\small Revised 15 December 2026}
+\end{center}
+\begin{abstract}
+For every $k\ge3$, put $m=\lfloor k/3\rfloor$. We construct an equal-weight mixture of $k$ planar Gaussians with positive definite covariances and at least
+\[
+                 \Ctwo{k+1}+\exc{m}
+\]
+distinct strict local maxima. The ratio of this lower bound to the conjectured maximum tends to $4/3$. A separate pentagram construction gives at least 20 modes for five components. The key geometric step produces additional peaks where three Gaussian ridges have equal signed residuals. We then add distant lines, one at a time, preserving the excess over the conjectured count. Kabata, Matsumoto and Okuno previously obtained seven modes for three components. Lean 4 verifies the lifting theorem, the family $k=3m$ and the pentagram bound. The extension to all $k$ is proved analytically in Section~\ref{extension}.
+\end{abstract}
+\begin{center}
+\begin{tikzpicture}[x=.42cm,y=.0077cm,font=\footnotesize]
+\foreach \y in {0,150,300,450,600}{
+\draw[ink!15] (0,\y)--(30,\y);
+\node[left,ink] at (0,\y) {\y};}
+\foreach \x in {5,10,15,20,25,30}
+\node[below,ink] at (\x,-4) {\x};
+\draw[ink,->] (0,0)--(31,0) node[right] {$k$};
+\draw[ink,->] (0,0)--(0,660) node[above right] {modes};
+\draw[ink,thick] plot[domain=1:30,samples=80] (\x,{\x*(\x+1)/2});
+\foreach \x in {3,...,30}{
+\pgfmathtruncatemacro{\m}{floor(\x/3)}
+\pgfmathtruncatemacro{\base}{\x*(\x+1)/2}
+\pgfmathtruncatemacro{\y}{\base+max(floor(1.5*\m*\m),5*(\x==5))}
+\draw[sea!40] (\x,\base)--(\x,\y);
+\pgfmathtruncatemacro{\formal}{(mod(\x,3)==0)||(\x==5)}
+\ifnum\formal=1 \fill[sea] (\x,\y) circle (2.1pt);
+\else \draw[rust,thick,fill=white] (\x,\y) circle (1.65pt);\fi}
+\fill[sea] (2,548) circle (2.1pt);
+\node[right] at (2.5,548) {Lean bounds for $3m$ and $5$};
+\draw[rust,thick,fill=white] (2,469) circle (1.65pt);
+\node[right] at (2.5,469) {Extension by distant lines};
+\draw[ink,thick] (1.6,390)--(2.4,390);
+\node[right] at (2.5,390) {Conjectured count $k(k+1)/2$};
+\end{tikzpicture}
+\parbox{.93\linewidth}{\small\textbf{Figure 1.} Lower bounds through 30 components. Each vertical segment measures the excess over the planar count attained by Am\'endola, Engstr\"om and Haase. At five components we use the stronger pentagram construction.}
+\end{center}
+\section{Introduction}
+\subsection{The mode problem}
+A mode is a strict local maximum of the density. Let $M(d,k)$ be the supremum of the number of modes over mixtures of $k$ Gaussian densities on $\R^d$ with positive weights and positive definite covariance matrices. We write $M_{\rm eq}(d,k)$ for the restriction to equal weights. The covariances may differ. Although each component has a single peak, their sum can have many more than $k$.
+\newpage
+The one-dimensional equality $M(1,k)=k$ is classical \cite{Beh70,CPW03}. In the plane, a configuration communicated by Duistermaat has four modes from three equally weighted isotropic components \cite{CPW03b}. Ray and Lindsay \cite{RL05} studied the ridgeline that contains the critical points, and Ray and Ren \cite{RR12} proved $M(d,2)=d+1$. At the 2011 AIM workshop \cite{AIM11}, Surajit Ray proposed the general counting problem. Am\'endola, Engstr\"om and Haase \cite[Conjecture 5 in the preprint]{AEH} attributed the following conjecture to Sturmfels.
+\begin{conjecture}
+For every $d,k\ge1$, $M(d,k)=\binom{d+k-1}{d}$.
+\end{conjecture}
+In the plane, the conjecture predicts $B(k):=\Ctwo{k+1}$. The line arrangement in \cite{AEH} gives $\Ctwo{k}$ peaks near crossings and $k$ near the means, attaining $B(k)$. A different construction of Pang \cite[Theorem 1.2]{Pang26} gives $\binom{d+k-1}{d}$ nondegenerate modes for all $d,k$ with diagonal covariances. It also yields $B(k)$ in the plane. Pang's asymptotic result concerns fixed $k$ and increasing dimension.
+
+Kabata, Matsumoto and Okuno \cite[Theorem 1]{KMO26} disproved the conjecture by constructing three equally weighted bivariate Gaussian components with at least seven nondegenerate modes. Our $k=3$ case recovers that count. The question here is how the excess grows as the number of components increases in the plane.
+
+Finiteness for each mixture follows from \cite{AR26,Oku26}. Bounds uniform in the parameters are studied in \cite{AEH,Ngu26} using, among other methods, fewnomial theory \cite{Kho91}. A finite set of local maxima consists of strict local maxima, since any other point attaining the same value sufficiently close to a local maximum would itself be a local maximum.
+\subsection{Results}
+For a unit normal $n$ and offset $d$, call $x\mapsto g(n\cdot x-d)$ a \emph{slab}, where $g(t)=\exp(-t^2/2)$. Write $F_S$ for the sum of the slabs of an arrangement $S$. A closed disc $D(p,r)$ of positive radius is \emph{certified} if $F_S$ is strongly concave there with some constant $c>0$ and $F_S(y)<F_S(p)$ on its boundary. In this smooth setting the curvature condition is $D^2F_S\preceq-cI$ throughout the disc. Discs are strictly separated if distances between centres exceed the corresponding sums of radii.
+\begin{theorem}[Slab lifting]\label{lift}
+Suppose $k\ge1$ slabs have pairwise nonparallel normals and admit $N$ strictly separated certified discs. There exists an equal-weight mixture of $k$ planar Gaussians with at least $N+k$ strict local maxima.
+\end{theorem}
+\begin{theorem}[Three directions]\label{three}
+For each integer $m\ge1$ there exists an equal-weight mixture of $3m$ planar Gaussians with at least $B(3m)+\exc m$ strict local maxima.
+\end{theorem}
+\begin{theorem}[Pentagram]\label{five}
+There exists an equal-weight mixture of five planar Gaussians with at least 20 strict local maxima.
+\end{theorem}
+\newpage
+\begin{corollary}\label{oldcor}
+The proposed equality fails in the plane for each positive multiple of three and for five components.
+\end{corollary}
+\begin{proof}
+The excess $\exc m$ is positive for $m\ge1$, and $20>15$.
+\end{proof}
+\begin{theorem}[All component counts, analytical proof]\label{all}
+For $k\ge3$ set $m=\lfloor k/3\rfloor$. Then
+\[
+ M(2,k)\ \ge\ M_{\rm eq}(2,k)\ \ge\ B(k)+\exc m.
+\]
+At $k=5$ one can replace the excess $1$ by $5$. For every $k\ge3$ the bound exceeds the conjectured value. The ratio of the displayed lower bound to $B(k)$ tends to $4/3$ as $k$ tends to infinity.
+\end{theorem}
+Theorem~\ref{all} uses the arrangements before the lifting step of Theorem~\ref{three}. A new distant line adds one crossing per old line while preserving the previously certified discs. Section~\ref{extension} proves this extension and gives a direct four-line example.
+\begin{center}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$m$ & $k=3m$ & $B(k)$ & $3m^2$ & $\exc m$ & $3\Ctwo{m}$ & lower bound\\
+\midrule
+1&3&6&3&1&0&7\\
+2&6&21&12&6&3&27\\
+3&9&45&27&13&9&58\\
+4&12&78&48&24&18&102\\
+5&15&120&75&37&30&157\\
+6&18&171&108&54&45&225\\
+7&21&231&147&73&63&304\\
+8&24&300&192&96&84&396\\
+9&27&378&243&121&108&499\\
+10&30&465&300&150&135&615\\
+\bottomrule
+\end{tabular}\par\medskip
+\parbox{.9\linewidth}{\small\textbf{Table 1.} The three construction counts are crossings between families, triangle centres and crossings within a family. Lifting adds one mode per component.}
+\end{center}
+\subsection{Why three directions help}
+Let $r_i(x)=n_i\cdot x-d_i$, $q(t)=tg(t)$ and $\psi(t)=(t^2-1)g(t)$. Then
+\begin{equation}\label{derivatives}
+ \nabla F_S=-\sum_i q(r_i)n_i,\qquad
+ D^2F_S[h,h]=\sum_i\psi(r_i)(n_i\cdot h)^2.
+\end{equation}
+At a crossing, two residuals vanish and the corresponding gradient terms vanish separately. A second mechanism occurs when three unit normals sum to zero and the three residuals equal a common $\sigma$. Their gradient contributions then cancel. If $|\sigma|<1$, the three corresponding Hessian terms give negative curvature in every direction. The lines themselves need not pass through a common point. We call this equal-residual condition \emph{triple concurrence}.
+
+\subsection{Scope}
+These are existence results. Neither the exact maximum nor a higher-dimensional formula follows from them. Theorems~\ref{lift}--\ref{five} are the three formal statements. Theorem~\ref{all} and Corollary~\ref{oldcor} are outside the formal verification described in Section~\ref{formal}.
+\newpage
+\section{The construction}
+\subsection{From a ridge to a Gaussian}
+For a normal $n_i=(\cos\theta_i,\sin\theta_i)$ write $t_i=(-\sin\theta_i,\cos\theta_i)$. With $\sigma>0$, choose
+\begin{equation}\label{cov}
+ \mu_i=d_i n_i+\sigma t_i,\qquad
+ \Sigma_i=n_i n_i^\top+\sigma^2t_i t_i^\top.
+\end{equation}
+The eigenvalues are $1,\sigma^2$. Let $\Phi_\sigma$ be the equal-weight mixture density. The positive rescaling $G_\sigma=k\,2\pi\sigma\Phi_\sigma$ leaves the modes unchanged and satisfies
+\begin{equation}\label{rescale}
+ G_\sigma(x)=e^{-1/2}\sum_i g(r_i(x))\exp\left(
+ \frac{t_i\cdot x}{\sigma}-\frac{(t_i\cdot x)^2}{2\sigma^2}\right).
+\end{equation}
+This follows by expanding the quadratic form in the normal and tangent coordinates. On each fixed compact set the exponential factor tends to one with both its first and second derivatives tending to zero. The limit is $e^{-1/2}F_S$. Section~\ref{liftproof} also controls regions near the moving means, where this compact convergence does not apply.
+
+\subsection{The three directions}
+Fix $\theta_0=0$, $\theta_1=2\pi/3$, $\theta_2=-2\pi/3$.
+\begin{lemma}[Frame identities]\label{frame}
+For all $h\in\R^2$ and distinct $a,b$,
+\[
+ \sum_{c=0}^2 n_c=0,\qquad
+ \sum_{c=0}^2(n_c\cdot h)^2=\tfrac32\norm{h}^2,\qquad
+ |n_a\cdot t_b|=\sqrt3/2 .
+\]
+\end{lemma}
+\begin{proof}
+Substitute $(1,0)$ and $(-1/2,\pm\sqrt3/2)$. The two mixed terms cancel in the sum of squares. The final equality is $|\sin(\theta_a-\theta_b)|=\sqrt3/2$.
+\end{proof}
+
+\subsection{Offsets and triangles}
+Put $L=27/5$. For each $m\ge1$ let $A$ be the $m$ consecutive integers starting at $-\lfloor m/2\rfloor$. Set $J_0=J_1=A$, $J_2=-A$ and use
+\begin{equation}\label{offs}
+ d_{c,j}= Lj+\mathbf{1}_{c=2} L/2,\qquad j\in J_c,\quad c=0,1,2.
+\end{equation}
+There are $3m^2$ crossings of lines from different families. No third line passes through such a crossing, since the offsets of any triple from the three families sum to an odd multiple of $L/2$.
+
+For a triple $(j_0,j_1,j_2)$ the common residual must be
+\[
+ \sigma=-\tfrac13\sum_c d_{c,j_c}=-\tfrac{L}{3}(j_0+j_1+j_2+1/2).
+\]
+Solving the first two residual equations uniquely determines the point and the third follows by summation. The two sums $0,-1$ give $-9/10,+9/10$ respectively. These are the only sums giving $|\sigma|<1$.
+\newpage
+\begin{lemma}[Counting]\label{count}
+The number of triples with $j_0+j_1+j_2\in\{0,-1\}$ is $\exc m$.
+\end{lemma}
+\begin{proof}
+The two counts are the numbers of pairs in $A^2$ with $j_0+j_1$ and $j_0+j_1+1$, respectively, in $A$. Write $u=\lfloor m/2\rfloor$ and translate each index in $A$ by $u$. In the square $\{0,\dots,m-1\}^2$, the sum of the translated indices must lie in $[u,u+m-1]$ or $[u-1,u+m-2]$, counting both choices when applicable. For a lower endpoint $a$ in these two cases the excluded triangles have sizes
+$\Ctwo{a+1}$ and $\Ctwo{m-a}$, with the binomial coefficient zero for upper index $0$ or $1$. For $m=2u$ the two counts are both $3u^2$. For $m=2u+1$ they are $3u^2+3u+1$ and $3u^2+3u$. Adding gives the claimed floor.
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[x=.315cm,y=.255cm]
+\begin{scope}
+\clip (-16,-14) rectangle (16,14);
+\foreach \a in {0,120,-120}{
+\foreach \j in {-1,0,1}{
+\pgfmathsetmacro{\d}{5.4*(\j+0.5*(\a==-120))}
+\draw[ink!60,rotate=\a] (\d,-30)--(\d,30);}}
+% For each pair, solve the linear equations for the chosen residuals.
+\foreach \a in {-1,0,1}{\foreach \b in {-1,0,1}{
+\fill[sea] ({5.4*\a},{5.4*(2*\b+\a)/sqrt(3)}) circle (1.8pt);
+\fill[sea] ({5.4*\a},{-5.4*(2*\b+1+\a)/sqrt(3)}) circle (1.8pt);
+\fill[sea] ({-5.4*(\a+\b+.5)},{5.4*(\a-\b-.5)/sqrt(3)}) circle (1.8pt);
+\foreach \h in {0,1}{
+\pgfmathtruncatemacro{\j}{abs(\a+\b+\h)}
+\ifnum\j<2
+\pgfmathsetmacro{\s}{1.8*\h-.9}
+\draw[fill=white,rust,thick] ({5.4*\a+\s},{(5.4*(2*\b+\a)+3*\s)/sqrt(3)}) circle (2pt);
+\fi}}}
+\end{scope}
+\end{tikzpicture}\\
+{\small\color{sea}$\bullet$ 27 crossings\qquad\color{rust}$\circ$ 13 triangle centres}
+\end{center}
+\noindent{\small\textbf{Figure 2.} The arrangement at $m=3$ before the directions are perturbed. The markers show the reference points for the discs. A peak can move away from its reference point. Nine further crossings within the original families occur far outside this view after perturbation.}
+
+\subsection{Separating the directions}\label{fan}
+Within each family reindex the increasing offsets by $j=0,\ldots,m-1$. Write $B=20m$, $\alpha_j=B^j$, $\sigma_j=(1+\varepsilon^2\alpha_j^2)^{1/2}$. Replace the angle and offset by
+\[
+ \theta_{c,j}(\varepsilon)=\theta_c+\arctan(\varepsilon\alpha_j),\qquad
+ d_{c,j}(\varepsilon)=d_{c,j}/\sigma_j.
+\]
+Writing $w=n_c\cdot x$, $z=t_c\cdot x$, the new signed residual is
+\begin{equation}\label{fanres}
+     (w+\varepsilon\alpha_j z-d_{c,j})/\sigma_j.
+\end{equation}
+The offset rescaling keeps the numerator's constant term fixed. For small positive $\varepsilon$ all normals are distinct modulo sign. For $j<k$ in one family the crossing now has $z=L(k-j)/(\varepsilon(\alpha_k-\alpha_j))$, so it leaves every compact set as $\varepsilon\downarrow0$.
+\newpage
+\section{Proofs for the three-direction construction}
+\subsection{Kernel estimates}
+Keep $L=27/5$ and write $b=9/50$, $e_0=17/100$, $D=22/5$.
+\begin{lemma}\label{kernel}
+The derivatives are $q'=-\psi$ and $\psi'(t)=t(3-t^2)g(t)$. For $|t|\le b$,
+\[
+  \psi(t)\le -A,\qquad A=(1-b^2)(1-b^2/2).
+\]
+For $e_0\le|t|\le b$ one has $|q(t)|>1/6$. Moreover,
+\[
+ q(2.34)<0.153,\qquad \psi(2.34)<0.30,\qquad \psi(2.7)<1/6.
+\]
+\end{lemma}
+\begin{proof}
+Differentiate and use $g(t)\ge1-t^2/2$. In particular $e_0(1-b^2/2)>1/6$. The final three inequalities follow by lower bounding $\exp(t^2/2)$ by the sum through degree 16 in $t^2/2$. Both $q$ and $\psi$ decrease on $[\sqrt3,\infty)$.
+\end{proof}
+\begin{lemma}[Lattice tails]\label{tails}
+Suppose $J\subset\Z\setminus\{0\}$ is finite and $|u_j|\ge D|j|$ for $j\in J$. Then
+\[
+ \sum_{j\in J}u_j^2g(u_j)\le \frac{2}{799},\qquad
+ \sum_{j\in J}|q(u_j)|\le\frac{5}{8789}.
+\]
+\end{lemma}
+\begin{proof}
+The function $t^2g(t)$ decreases for $t\ge\sqrt2$. For $n=|j|\ge1$ we have $(Dn)^2g(Dn)\le (D^2 g(D))^n$ since $n^2\le D^{2(n-1)}$ and $n^2\ge n$. The degree-16 sum for $\exp(D^2/2)$ exceeds $800D^2=15488$. Thus each term is bounded by $800^{-n}$. Sum over both signs, then divide by $D$ for the second estimate.
+\end{proof}
+
+\subsection{Proof of slab lifting}\label{liftproof}
+\begin{lemma}\label{max}
+A continuous function strongly concave on a closed disc with strict boundary drop attains a strict local maximum in its interior.
+\end{lemma}
+\begin{proof}
+Compactness supplies a maximiser. The boundary inequality puts it inside the disc. Two different maximisers would give a larger value at their midpoint by strong concavity.
+\end{proof}
+\begin{lemma}[Stability]\label{stability}
+Suppose a $C^2$ function $f$ certifies a disc with curvature constant $c$ and centre-to-boundary margin $\delta>0$. If $\sup |G-f|<\delta/4$ and $D^2(G-f)\preceq(c/2)I$ there, then $G$ certifies the same disc with constant $c/2$ and margin at least $\delta/2$.
+\end{lemma}
+\begin{proof}
+Add the Hessian inequalities to obtain $D^2G\preceq-(c/2)I$. Integrating on segments gives strong concavity. The value difference between the centre and any boundary point decreases by less than $\delta/2$.
+\end{proof}
+\newpage
+\begin{proof}[Proof of Theorem~\ref{lift}]
+Take the mixture in \eqref{cov} and the rescaled density \eqref{rescale}. On the compact union of the certified discs, $G_\sigma$ converges to $e^{-1/2}F_S$ in $C^2$. Indeed, the exponent in the final factor of \eqref{rescale} and its first two derivatives are uniformly $O(1/\sigma)$ there. By Lemmas~\ref{max} and~\ref{stability}, the $N$ discs give $N$ distinct strict local maxima for sufficiently large $\sigma$. If $N=0$ this step is empty.
+
+We still need a mode near each mean. Centre coordinates $u,v$ at $\mu_i$ along $n_i,t_i$ respectively. The $i$th summand of $G_\sigma$ is $f_i=\exp(-Q/2)$, where $Q=u^2+v^2/\sigma^2$. For a unit vector with coordinates $a,b'$ we obtain
+\begin{align*}
+ -D^2 f_i[h,h]
+ &=e^{-Q/2}\left(a^2+(b')^2/\sigma^2-(ua+vb'/\sigma^2)^2\right)\\
+ &\ge e^{-Q/2}(1-Q)(a^2+(b')^2/\sigma^2).
+\end{align*}
+Here the inequality is Cauchy--Schwarz. On the disc of radius $\rho=1/(16\sigma)$ the last expression is at least $1/(2\sigma^2)$ for large $\sigma$. The gradient at the centre is zero, so the boundary drop is at least $\rho^2/(4\sigma^2)$.
+
+If $k>1$, put $\kappa=\min_{i\ne j}|n_j\cdot t_i|>0$ by nonparallelism. Throughout this disc, $|r_j(x)|\ge\kappa\sigma/2$ for all $j\ne i$ once $\sigma$ is large. The other summands and their derivatives through order two are $O(\sigma^2\exp(-\kappa^2\sigma^2/8))$. This follows by differentiating the exponent, whose gradient is $O(\sigma)$ and Hessian is bounded there. The error is smaller than any inverse power of $\sigma$, so Lemma~\ref{stability} applies even with these shrinking margins. For $k=1$ there are no other summands.
+
+The limits $\mu_i/\sigma\to t_i$ are distinct unit vectors. The moving discs therefore separate from each other and from all fixed discs. A single sufficiently large $\sigma$ works for every disc and yields at least $N+k$ modes with equal weights.
+\end{proof}
+\begin{remark}
+A certified disc need not be centred on a critical point. For later use, $D^2F\preceq-cI$ on $D(p,r)$ and $\norm{\nabla F(p)}<cr/2$ suffice. Taylor's inequality bounds $F(y)-F(p)$ on the boundary by $r\norm{\nabla F(p)}-cr^2/2$.
+\end{remark}
+\subsection{Crossings between families}
+\begin{proposition}\label{cross}
+Each crossing of two distinct families admits a certified disc of radius at most $1/25$ with centre at distance at most $2b$ from the crossing and curvature constant $7/2000$.
+\end{proposition}
+\begin{proof}
+Let $u,v$ be the two active residuals and work in the square $|u|,|v|\le b$. For a direction $h$ write $U=n_a\cdot h$, $V=n_{a'}\cdot h$. By Lemma~\ref{frame}, $n_c\cdot h=-(U+V)$ for the remaining family and $U^2+V^2\ge\norm h^2/2$.
+The nearest potential residuals in the remaining family are $-s,L-s$ with $s=L/2+u+v$. One or both positions may be missing. Both magnitudes are at least $2.34$ and one is at least $2.7$. Each subsequent position on either side is at distance at least $jL$ for $j\ge1$. By Lemmas~\ref{kernel} and~\ref{tails} the total coefficient of $(U+V)^2$ is at most $0.30+1/6+2/799<0.47$.
+
+\newpage
+In each of the two active families all other residuals at index distance $j$ have magnitude at least $jL-b\ge jD$. Therefore
+\begin{align*}
+ D^2 F_S[h,h]
+ &\le -(A-2/799)(U^2+V^2)+0.47(U+V)^2\\
+ &\le-\tfrac12(A-2/799-0.94)\norm h^2
+ <-\tfrac1{250}\norm h^2
+\end{align*}
+for $h\ne0$. In particular $7/2000$ is a valid constant.
+
+For $e_0\le|u|\le b$ the derivative contribution $-q(u)$ points inward and has magnitude above $1/6$. The other active family contributes zero to $\partial_u$. The two nearest terms from the remaining family have opposite signs if both occur, so their total magnitude is below $0.153$. The distant terms from both relevant families contribute at most $10/8789$. Their combined bound is below $1/6$. The same estimates apply with $u,v$ exchanged.
+
+The maximum lies in the open square by Lemma~\ref{inward} below. Strong concavity makes it unique. A small closed disc around this maximum inside the square has strict boundary drop. The frame estimate bounds its centre's distance from the crossing by $\sqrt{2(u^2+v^2)}\le2b$.
+\end{proof}
+\begin{lemma}[Inward derivatives]\label{inward}
+A continuous function on a closed square attains its maximum in the interior if, on every face, moving a sufficiently small distance into the square along the inward coordinate direction strictly increases the function.
+\end{lemma}
+\begin{proof}
+Compactness gives a maximum and the condition excludes every boundary point, corners included.
+\end{proof}
+\subsection{Triangle centres}
+\begin{proposition}\label{tri}
+Every triple counted by Lemma~\ref{count} has a certified disc of radius $1/25$ about its equal-residual centre $p$, with curvature constant $9/100$.
+\end{proposition}
+\begin{proof}
+At $p$ the three residuals are all $-0.9$ or all $0.9$, so the active gradient terms cancel. Every other residual at index distance $j\ge1$ in a family has magnitude at least $jL-0.94\ge jD$ throughout the disc. Lemma~\ref{tails} bounds $\norm{\nabla F_S(p)}$ by $15/8789$.
+
+On the disc, active residual magnitudes lie in $[0.86,0.94]$. Since $\psi$ increases on $[0,\sqrt3]$, Lemma~\ref{frame} bounds the Hessian above by
+\[
+ \left(\tfrac32\psi(0.94)+6/799\right)I\preceq-0.10I .
+\]
+For the scalar inequality one may use the degree-three lower Taylor bound for $\exp(-0.94^2/2)$. Since $15/8789<0.10/(2\cdot25)$, Taylor's inequality gives the boundary drop.
+\end{proof}
+\newpage
+\subsection{Counting and assembly}\label{assembly}
+\begin{lemma}\label{identity}
+We have $3m^2+3\Ctwo m+\exc m+3m=B(3m)+\exc m$.
+\end{lemma}
+\begin{proof}
+The first two terms count all unordered pairs among $3m$ lines, partitioned according to whether the two lines have different or equal family labels.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{three}]
+\textit{Step 1. Fixed discs.} Propositions~\ref{cross} and~\ref{tri} give $3m^2+\exc m$ discs. On each crossing disc precisely the two labelled residuals have magnitude at most $b$ and the others exceed $2$ in magnitude. On each triangle disc precisely three have magnitude between $0.86$ and $0.94$, while the others exceed $4$. These patterns ensure disjointness. Closed disjoint discs have centre distances strictly greater than the sums of their radii.
+
+\textit{Step 2. Perturbation.} Apply the fan of Section~\ref{fan}. Lemma~\ref{persist} below preserves all the fixed discs for sufficiently small $\varepsilon>0$. The normals are now pairwise nonparallel. We next produce one extra disc for every pair in the same original family.
+
+\textit{Step 3. Distant crossings in one family.} Fix $j<k$ in family $c$, using the reindexed offsets. Use the two numerators in \eqref{fanres} as affine coordinates $u,v$. On the square $|u|,|v|\le1/10$ the inverse is
+\[
+ \varepsilon z=\frac{L(k-j)+v-u}{\alpha_k-\alpha_j},\qquad
+ w=d_{c,j}+u-\alpha_j\varepsilon z .
+\]
+For fixed $m,j,k$, $w$ stays bounded and $z$ escapes uniformly at rate $1/\varepsilon$. Every other family has nonzero limiting normal projection on $t_c$. Its residuals therefore have magnitude bounded below by a positive multiple of $1/\varepsilon$. Their first derivatives in the chart are $O(1/\varepsilon)$, so their Gaussian contributions tend uniformly to zero with both derivatives by exponential decay.
+
+Choose $\varepsilon$ small enough that every $\sigma_\ell\le1.01$. An inactive line in the same family has residual
+\[
+ r_\ell=\frac{u-L(\ell-j)+\beta_\ell(L(k-j)+v-u)}{\sigma_\ell},
+ \qquad \beta_\ell=\frac{\alpha_\ell-\alpha_j}{\alpha_k-\alpha_j}.
+\]
+If $\ell<k$, $\ell\ne j$, put $n=|\ell-j|$. Then $|\beta_\ell|\le1/(B-1)$ and
+\[
+ |r_\ell|\ge\frac{Ln-0.1-(Lm+0.2)/(B-1)}{1.01}\ge Dn.
+\]
+If $\ell>k$, put $n=B^{\ell-k}$. Then $n\le\beta_\ell\le Bn/(B-1)$, hence
+\[
+ |r_\ell|\ge\frac{5.2n-Lm-0.1}{1.01}\ge Dn .
+\]
+Both inequalities use $B=20m$. In either case $\norm{\nabla r_\ell}\le2n$ in the chart, and at most three indices have any one value of $n$.
+\newpage
+By the proof of Lemma~\ref{tails}, $r_\ell^2g(r_\ell)\le800^{-n}$. Thus the gradient norm and Hessian operator norm of the sum of inactive terms from this family are bounded respectively by
+\[
+ \frac6D\sum_{n\ge1}800^{-n}<0.002,\qquad
+ 12\sum_{n\ge1}n^2 800^{-n}<0.016.
+\]
+The active sum $g(u/\sigma_j)+g(v/\sigma_k)$ has chart Hessian bounded above by $-0.9I$. Its inward derivative on each face exceeds $0.09$, by $1\le\sigma_j,\sigma_k\le1.01$. These margins absorb the inactive terms and, for small $\varepsilon$, the other families. Hence the maximum lies inside the square and the Hessian there is negative definite. An invertible affine change of variables preserves negative definiteness. A small Euclidean disc around the maximum therefore satisfies the lifting hypotheses.
+
+Only the chosen two residuals are small on the square. Different pairs thus give disjoint regions. All these regions escape the fixed discs, and there are finitely many pairs. One sufficiently small positive $\varepsilon$ works simultaneously.
+
+\textit{Step 4. Lifting.} The perturbed arrangement consists of $s=3m$ lines with pairwise nonparallel normals and
+\begin{equation}\label{seed}
+ N=3m^2+3\Ctwo m+\exc m=\Ctwo{s}+\exc m
+\end{equation}
+strictly separated certified discs. Applying Theorem~\ref{lift} and Lemma~\ref{identity} gives the claim.
+\end{proof}
+\begin{lemma}[Persistence]\label{persist}
+Suppose the angles and offsets of a finite family depend continuously on $\varepsilon$. A finite collection of certified discs at $\varepsilon=0$ remains certified for all sufficiently small $|\varepsilon|$, with the original curvature constants halved.
+\end{lemma}
+\begin{proof}
+The function and its Hessian are jointly continuous in the parameter and point. On each compact disc this yields uniform convergence to their values at zero. Apply Lemma~\ref{stability} on each disc and intersect the finitely many parameter neighbourhoods.
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[font=\small,box/.style={draw=ink!45,rounded corners=2pt,align=center,inner sep=6pt},arr/.style={->,thick,sea}]
+\node[box] (a) at (-4.2,0) {Between families\\$3m^2$ crossings};
+\node[box] (b) at (0,0) {Triangle centres\\$\exc m$ extra discs};
+\node[box] (c) at (4.2,0) {Within families\\$3\Ctwo m$ crossings};
+\node[box] (d) at (0,-1.75) {Perturbed arrangement with $s=3m$ lines\\$N=\Ctwo s+\exc m$ discs};
+\draw[arr](a.south)--(d.north west);
+\draw[arr](b.south)--(d.north);
+\draw[arr](c.south)--(d.north east);
+\node[box] (e) at (-3.4,-3.55) {Lift immediately\\Theorem 1.3};
+\node[box] (f) at (3.4,-3.55) {Extend first, then lift\\Theorem 1.6};
+\draw[arr](d.south)--(e.north);
+\draw[arr](d.south)--(f.north);
+\end{tikzpicture}
+\par\smallskip
+\parbox{.94\linewidth}{\small\textbf{Figure 3.} The extension uses the same intermediate arrangement as the three-direction proof. All extra lines are placed before the Gaussian covariance matrices are chosen.}
+\end{center}
+\newpage
+\section{Twenty modes from five components}\label{pentasection}
+Take five unit normals with common offset $25/16$. Their exact coordinates are
+\[
+\begin{array}{c|rrrrr}
+i&0&1&2&3&4\\ \hline
+a_i&2015/2593&-135/377&-1443/1445&-380/1469&665/793\\
+b_i&1632/2593&352/377&-76/1445&-1419/1469&-432/793
+\end{array}
+\]
+Each pair satisfies $a_i^2+b_i^2=1$ by integer arithmetic. No two normals are parallel. The five lines are tangent to the circle of radius $25/16$ and are approximately equally spaced in angle. The rational approximation breaks exact rotational symmetry.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rccc}
+\toprule
+$i$ & centre $p_i$ & residuals at $p_i$ & Hessian eigenvalues\\
+\midrule
+\pointrow{0}{0.483287}{1.751552}{-0.085, -0.100, -2.137, -3.379, -2.111}{-0.016, -1.188}
+\pointrow{1}{0.637521}{-1.701566}{-2.138, -3.380, -2.110, -0.084, -0.101}{-0.016, -1.188}
+\pointrow{2}{-1.389738}{-1.171031}{-3.379, -2.158, -0.113, -0.072, -2.090}{-0.016, -1.187}
+\pointrow{3}{1.814745}{0.098384}{-0.090, -2.120, -3.380, -2.127, -0.094}{-0.016, -1.187}
+\pointrow{4}{-1.518660}{0.998729}{-2.114, -0.086, -0.098, -2.134, -3.380}{-0.017, -1.187}
+\pointrow{5}{-1.917079}{-0.094502}{-3.112, -0.964, 0.357, -0.975, -3.119}{-0.020, -0.737}
+\pointrow{6}{-0.696209}{1.788934}{-0.978, 0.357, -0.961, -3.110, -3.121}{-0.021, -0.737}
+\pointrow{7}{1.612863}{-1.041234}{-0.964, -3.112, -3.118, -0.974, 0.357}{-0.022, -0.737}
+\pointrow{8}{1.496847}{1.202219}{0.357, -0.976, -3.121, -3.111, -0.962}{-0.022, -0.737}
+\pointrow{9}{-0.497279}{-1.854585}{-3.116, -3.116, -0.968, 0.358, -0.969}{-0.023, -0.737}
+\pointrow{10}{-1.295150}{-4.834600}{-5.612, -5.613, -0.015, 3.443, -0.015}{-0.162, -1.808}
+\pointrow{11}{3.892243}{3.150425}{3.445, -0.015, -5.615, -5.613, -0.015}{-0.162, -1.808}
+\pointrow{12}{4.200579}{-2.727200}{-0.015, -5.613, -5.614, -0.015, 3.446}{-0.162, -1.808}
+\pointrow{13}{-1.796354}{4.677242}{-0.015, 3.448, -0.015, -5.616, -5.617}{-0.162, -1.809}
+\pointrow{14}{-5.005896}{-0.261963}{-5.617, -0.015, 3.450, -0.015, -5.618}{-0.162, -1.809}
+\bottomrule
+\end{tabular}\par\medskip
+\parbox{.96\linewidth}{\small\textbf{Table 2.} Coordinates are exact terminating decimals. Residuals and eigenvalues are rounded to three decimal places. The discs, rather than the displayed centres themselves, contain the certified strict local maxima.}
+\end{center}
+
+The centres fall into three groups. In rows 0--4 two residuals have small magnitude and three are remote. In rows 5--9 two residuals lie close to $-1$, one is near $0.357$ and two are near $-3.11$. The first two give weak negative curvature, the third gives stronger negative curvature along its normal, and the last two give positive curvature. The sum is negative definite. In rows 10--14 two residuals lie close to zero and the remaining three have magnitude above $3.4$.
+
+\begin{proposition}\label{penta}
+The fifteen discs in Table~2 of radius $1/200$ are strictly separated and certify the five-slab sum with curvature constant $1/250$.
+\end{proposition}
+\begin{proof}
+Here is a reproducible rational test. For each centre $p$, put $r_i=n_i\cdot p-25/16$, $h=1/200$ and $c=1/250$. Each absolute residual on the disc lies in
+$[\max(0,|r_i|-h),|r_i|+h]$. Each such interval lies entirely on one side of $\sqrt3$. Maximise $\psi$ at the appropriate endpoint by Lemma~\ref{kernel}, and let $w_i$ be an upper bound for that value. It suffices to test
+\[
+ H=cI+\sum_i w_i n_i n_i^\top,\qquad H_{11}<0,\quad \det H>0.
+\]
+Indeed, each outer product is positive semidefinite, so $D^2 F_S+cI\preceq H\prec0$.
+\newpage
+For completeness, use $P_{76}(x)=\sum_{j=0}^{76}x^j/j!$ and, for $0\le x\le17$,
+\[
+ P_{76}(x)\le e^x\le P_{76}(x)+
+ \frac{x^{77}}{77!}\frac{1}{1-x/78}.
+\]
+The upper bound sums a geometric majorant for the remaining terms. Invert this interval at $x=t^2/2$ to enclose $g(t)$, reversing endpoints when multiplying by a negative number. Round the resulting upper bound for each $w_i$ upwards to a multiple of $10^{-12}$. Substitution of the coordinates in Table~2 gives both matrix inequalities in all fifteen cases.
+
+The same enclosures in \eqref{derivatives} give $\norm{\nabla F_S(p)}<1.11\cdot10^{-6}$ at every centre, below $ch/2=10^{-5}$. Taylor's inequality gives the boundary drop. Each squared distance between distinct centres exceeds $1/10000$ by direct rational comparison. The finite checks are implemented in \texttt{checks/verify.py}. The Lean proof separately certifies all fifteen discs.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{five}]
+Apply Theorem~\ref{lift} to Proposition~\ref{penta} with $N=15$ and $k=5$.
+\end{proof}
+
+\section{Extension to every component count}\label{extension}
+The next lemma preserves the excess in \eqref{seed}. Its input is a set of certified discs for a sum of slabs. A lower bound on the number of modes of a finished mixture alone would not supply that input.
+\begin{lemma}[Adding a distant line]\label{add}
+Let $s\ge1$ slabs with pairwise nonparallel normals admit $N$ strictly separated certified discs. There exists an arrangement of $s+1$ slabs with pairwise nonparallel normals admitting $N+s$ strictly separated certified discs.
+\end{lemma}
+\begin{proof}
+Write the lines as $L_i=\{x:n_i\cdot x=d_i\}$. Choose a unit vector $v$ parallel to none of the $n_i$. Add the line $v\cdot x=T$ and put
+\[
+ F_T(x)=F_S(x)+g(v\cdot x-T).
+\]
+On the compact union of the old discs, the added term and its derivatives through order two tend uniformly to zero as $T\to+\infty$. Lemma~\ref{stability} preserves all the old certificates for sufficiently large $T$.
+
+Let $x_i(T)$ be the intersection of $L_i$ with the new line. Solving the two linear equations gives
+\[
+ x_i(T)=Ta_i+b_i,\quad
+ n_i\cdot a_i=0,\quad v\cdot a_i=1,\quad
+ n_i\cdot b_i=d_i,\quad v\cdot b_i=0 .
+\]
+Each $a_i$ is nonzero. For $i\ne j$, $n_j\cdot a_i\ne0$ since $n_j$ and $n_i$ are linearly independent. In particular $a_i\ne a_j$. Thus all intersections leave every compact set and their pairwise distances tend to infinity.
+\newpage
+In translated coordinates $z=x-x_i(T)$, for $j\ne i$ the residual of line $j$ is
+\[
+ T(n_j\cdot a_i)+n_j\cdot(b_i+z)-d_j .
+\]
+Its absolute value tends uniformly to infinity on every fixed bounded disc in $z$. Since $g,g',g''$ vanish at infinity, we have convergence on such a disc in $C^2$,
+\[
+ F_T(x_i(T)+z)\ \longrightarrow\ g(n_i\cdot z)+g(v\cdot z).
+\]
+The limit has zero gradient at zero and Hessian $-n_i n_i^\top-vv^\top$ there. This matrix is negative definite by the choice of $v$. Continuity gives uniform negative curvature on a small closed disc centred at zero. Taylor's inequality gives strict boundary drop. Lemma~\ref{stability} now gives a certified disc about $x_i(T)$ for sufficiently large $T$.
+
+There are only finitely many old and new discs. Their stated separations allow one choice of $T$ that works simultaneously and gives $N+s$ discs.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{all}]
+Start with $s=3m$, where $m=\lfloor k/3\rfloor$. By \eqref{seed} there is an arrangement with $N=\Ctwo s+\exc m$ certified discs. Each application of Lemma~\ref{add} preserves the excess, since
+\[
+ (N+s)-\Ctwo{s+1}=N-\Ctwo s.
+\]
+After $k-3m\in\{0,1,2\}$ applications, the arrangement has $k$ lines and at least $\Ctwo k+\exc m$ discs. Apply Theorem~\ref{lift} once to gain the remaining $k$ modes. For $k\ge5$ the same procedure starting with the pentagram gives $B(k)+5$. This improves the first construction at $k=5$.
+
+Finally $\exc m=k^2/6+O(k)$ and $B(k)=k^2/2+O(k)$. The lower bound is therefore $2k^2/3+O(k)$ and its ratio to $B(k)$ tends to $4/3$. This is a statement about the lower bound. The asymptotic value of the true maximum remains undetermined.
+\end{proof}
+\begin{center}
+\small
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+Components $k$ & 3&4&5&6&7&8&9&10&11&12\\
+\midrule
+$B(k)$ &6&10&15&21&28&36&45&55&66&78\\
+Lower bound &7&11&20&27&34&42&58&68&79&102\\
+Excess &1&1&5&6&6&6&13&13&13&24\\
+Added lines &0&1&0&0&1&2&0&1&2&0\\
+\bottomrule
+\end{tabular*}\par\medskip
+\parbox{.95\linewidth}{\small\textbf{Table 3.} The five-component column uses the pentagram. Every other column starts at the preceding multiple of three, including the component count itself when divisible by three. The rows with positive numbers of added lines use Lemma~\ref{add}.}
+\end{center}
+\paragraph{Why the order matters.}
+Each new line is placed after fixing the previous arrangement and its finite collection of discs. The scale $\sigma$ in \eqref{cov} is then chosen for the final arrangement. No uniform bound on that scale as $k$ grows is needed.
+\newpage
+\subsection{A concrete example with four components}\label{four}
+The case $k=4$ also has a direct construction with a fixed fourth line. Take the normals of Lemma~\ref{frame}, all with offset $0.9$, and add $y=20$. Write $r_i=n_i\cdot x-0.9$ for $i=0,1,2$ and $F=\sum_{i=0}^2g(r_i)$. Use discs of radius $0.01$ throughout.
+\begin{center}
+\begin{tikzpicture}[x=.15cm,y=.15cm]
+\begin{scope}
+\clip (-40,-5) rectangle (40,25);
+\draw[ink!65,thick] (.9,-6)--(.9,26);
+\draw[ink!65,thick] ({-6*sqrt(3)-1.8},-6)--({26*sqrt(3)-1.8},26);
+\draw[ink!65,thick] ({6*sqrt(3)-1.8},-6)--({-26*sqrt(3)-1.8},26);
+\draw[sea,very thick] (-40,20)--(40,20);
+\foreach \x in {-36.441,.9,32.841} \fill[rust] (\x,20) circle (2.2pt);
+\draw[sea] (0,0) circle (3.1);
+\draw[sea] (3.1,0) -- (9,0) node[anchor=west,font=\footnotesize] {4 original discs near the origin};
+\node[anchor=south,font=\footnotesize,text=rust] at (-17,20.3) {3 new crossing discs on $y=20$};
+\end{scope}
+\end{tikzpicture}
+\par\smallskip
+\parbox{.94\linewidth}{\small\textbf{Figure 4.} The fourth line creates three new crossing regions. The circle marks the cluster of four original regions. The disc radii are too small to show at this scale.}
+\end{center}
+\textit{Four original discs.} The gradient of $F$ vanishes at the origin. For each pair $i,j$ choose the point satisfying $r_i=r_j=t$ where
+\[
+ q(t)=q(-2.7-2t),\qquad -0.14<t<-0.10 .
+\]
+The difference between the left and right sides is negative at $-0.14$ and positive at $-0.10$, so such a $t$ exists. The remaining residual equals $-2.7-2t$ and the frame identity gives zero gradient. These three points are $-2(0.9+t)n_\ell$ for the omitted index $\ell$. Their distances from the origin exceed $1.52$ and their directions differ by $120^\circ$.
+
+On the central disc $|r_i|\le0.91$, so $\psi(r_i)<-0.11$ and $D^2F\preceq-0.165I$. On each pair disc two residual magnitudes are below $0.15$ and the remaining one exceeds $2.41$. The corresponding coefficients are below $-0.96,-0.96,0.27$ respectively. The two active outer products sum to a matrix of least eigenvalue $1/2$, so $D^2F\preceq-0.21I$.
+
+\textit{Three new discs.} The new centres are $(0.9,20)$ and $(\pm20\sqrt3-1.8,20)$. All seven discs are strictly separated. On each new disc the two crossing residuals have magnitude at most $0.01$ and their coefficients are below $-0.99$. The sum of their normal outer products has least eigenvalue at least $1-\sqrt3/2$. Their gradient contributions vanish at the centre.
+
+By substitution, each inactive residual on a new disc and $y-20$ on every old disc have magnitude above $15$. For $|u|\ge15$ both $|q(u)|$ and $|\psi(u)|$ are below $10^{-40}$. Thus the full Hessian is bounded above by $-0.12 I$ on all seven discs. The gradient norm at each centre is below $2\cdot10^{-40}$, giving a strict boundary drop. Theorem~\ref{lift} yields at least $7+4=11$ modes. The scalar estimates follow from the exponential series as in Section~\ref{pentasection}, using $e^{112.5}>2.7^{112}$ for the tail.
+\newpage
+\section{Formal verification and reproducibility}\label{formal}
+\subsection{Scope of the proof check}
+The Lean development uses \texttt{leanprover/lean4:v4.35.0} and Mathlib revision \texttt{56a0058}. The following correspondence is unchanged from commit \href{https://github.com/dtarkent2-sys/gaussian-mixture-modes/tree/4d077ad0ad6bd29992d42d04c264b3db383564f8}{\texttt{4d077ad0}}. The precise statements are in \texttt{Challenge.lean}. Their proofs in \texttt{Main.lean} use 38 supporting modules.
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Statement & Declaration & Scope\\
+\midrule
+Theorem~\ref{lift} & \texttt{slab\_lifting\_theorem} & $N+k$ modes from $N$ discs\\
+Theorem~\ref{three} & \texttt{gmm\_modes\_2d\_two\_thirds} & $k=3m$ for every $m\ge1$\\
+Theorem~\ref{five} & \texttt{gmm\_modes\_2d\_pentagram\_20} & 20 modes for $k=5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Lean definition uses an injection from a finite index type into the plane and the strict local maximum property at each image point. Each component has weight $1/k$ and a symmetric covariance matrix with positive leading minor and positive determinant. The density includes the normalising factor. The formal conclusions assert strict local maximality, without requiring a Hessian test as part of the definition.
+
+The statements in \texttt{Challenge.lean} have three intentional placeholders. Comparator checks that the corresponding proofs have identical statement types. No target in the solution depends on \texttt{sorryAx}. The only axioms reported for each are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The original local replay recorded acceptance by NanoDa, Lean paranoid, lean4lean, con-leche, con-ron and Lean default. The repository records the logs and digests in \texttt{VERIFICATION.md}.
+\begin{center}
+\footnotesize\ttfamily
+Challenge.lean\quad 2bee5d79f04041b97e56aeee05e9855c2b3d2b0ce842b37f5cd22cb489c58ef7\\
+Main.lean\hspace{3.6em}612ce06bb3d4d6d442cf45037aae9bfc9ae54363bcc524026061248e6235c895
+\end{center}
+\subsection{Analytical and computational checks}
+Theorem~\ref{all}, Lemma~\ref{add}, the explicit four-component example and Corollary~\ref{oldcor} are outside the three Lean targets. The passage to a supremum, asymptotic comparisons and statements about the literature are also outside them.
+
+Run \texttt{python3 checks/verify.py} in the repository to check the scalar inequalities, the fifteen pentagram discs and the counting identities for $1\le m\le100$ with rational arithmetic. This finite calculation complements the general proofs. The extension lemma rests on compact convergence and separation of the new intersections.
+\subsection{Authorship and automation}
+David Tarkenton is the author and maintainer. Hermes Agent and Proof Finder contributed to the mathematical construction, Lean proofs and drafting. FIN reviewed an earlier version automatically. Codex adapted the Lean modules and ran the original local checks. ChatGPT proposed the distant-line argument and the four-component example during manuscript review. Codex prepared this revised exposition and the rational checks. No independent human peer review or claim of mathematical priority is implied.
+\newpage
+\section{Discussion}
+The three-direction construction produces an excess of order $k^2$. The distant-line lemma preserves this excess while increasing the component count. Together they give counterexamples at every $k\ge3$. For $k=1$ and $k=2$ the conjectured planar values are exact. At $k=3$, the prior result of Kabata, Matsumoto and Okuno \cite{KMO26} also proves nondegeneracy for their specific family.
+
+Several questions remain. Is the coefficient $2/3$ optimal for the leading quadratic term of a lower bound, or can one place more certified regions by using additional directions? Can the five-component construction be extended in a way that creates additional excess at each step? In particular, the lower bound of eleven for four components leaves the exact maximum open.
+
+The frame identity has a higher-dimensional analogue for the $d+1$ unit normals of a regular simplex. Their sum is zero and $\sum_c(n_c\cdot h)^2=(d+1)\norm h^2/d$. However, two independent active normals span only a plane. In dimensions above two their two-slab Hessian has a kernel, so the crossing argument used here no longer yields strong concavity. Constructions for higher dimensions, including the isotropic examples of \cite{EFR12} and the diagonal construction of \cite{Pang26}, pose different geometric questions.
+
+\begingroup
+\small
+\begin{thebibliography}{CPW03b}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem[AEH]{AEH} C. Am\'endola, A. Engstr\"om and C. Haase. Maximum number of modes of Gaussian mixtures. \emph{Inf. Inference} 9 (2020), 587--600. \arx{1702.05066v3}.
+\bibitem[AIM11]{AIM11} R. Steele, B. Sturmfels and S. Watanabe. Singular learning theory: connecting algebraic geometry and model selection in statistics. AIM workshop summary, 2011.
+\bibitem[AR26]{AR26} C. Am\'endola and J. I. Rodriguez. A ridgeline correspondence criterion: the number of modes of a Gaussian mixture is finite. \arx{2608.28558}, 2026.
+\bibitem[Beh70]{Beh70} J. Behboodian. On the modes of a mixture of two normal distributions. \emph{Technometrics} 12 (1970), 131--139.
+\bibitem[CPW03]{CPW03} M. \'A. Carreira-Perpi\~n\'an and C. K. I. Williams. On the number of modes of a Gaussian mixture. \emph{Scale Space Methods in Computer Vision}, LNCS 2695 (2003), 625--640.
+\bibitem[CPW03b]{CPW03b} M. \'A. Carreira-Perpi\~n\'an and C. K. I. Williams. An isotropic Gaussian mixture can have more modes than components. Report EDI-INF-RR-0185, University of Edinburgh, 2003.
+\bibitem[EFR12]{EFR12} H. Edelsbrunner, B. T. Fasy and G. Rote. Add isotropic Gaussian kernels at own risk: more and more resilient modes in higher dimensions. \emph{Proc. SoCG} (2012), 91--100.
+\bibitem[Kho91]{Kho91} A. G. Khovanskii. \emph{Fewnomials}. Translations of Mathematical Monographs 88, American Mathematical Society, 1991.
+\bibitem[KMO26]{KMO26} Y. Kabata, H. Matsumoto and A. Okuno. At least seven modes in a heteroscedastic three-component bivariate Gaussian mixture. \arx{2608.01776v2}, 2026.
+\bibitem[Ngu26]{Ngu26} H. D. Nguyen. Bounds on the number of modes of a Gaussian mixture density. \arx{2605.15531}, 2026.
+\bibitem[Oku26]{Oku26} A. Okuno. Unconditional finiteness of the number of critical points of Gaussian mixture densities. \arx{2608.30334}, 2026.
+\bibitem[Pang26]{Pang26} Z. Pang. Sharp dimension growth of the maximal number of modes of Gaussian mixtures. \arx{2612.22240v1}, 2026.
+\bibitem[RL05]{RL05} S. Ray and B. G. Lindsay. The topography of multivariate normal mixtures. \emph{Ann. Statist.} 33 (2005), 2042--2065.
+\bibitem[RR12]{RR12} S. Ray and D. Ren. On the upper bound of the number of modes for a multivariate normal mixture. \emph{J. Multivariate Anal.} 108 (2012), 41--52.
+\end{thebibliography}
+\endgroup
+\end{document}

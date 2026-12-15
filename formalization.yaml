@@ -1,7 +1,7 @@
 version: "v0.4"
 
 project:
-  name: "Triple Concurrence and the Failure of the Planar Gaussian Mixture Mode Conjecture"
+  name: "An Infinite Family of Counterexamples to the Planar Gaussian Mixture Mode Conjecture"
   description: >-
     For every positive integer m, an equally weighted mixture of 3m planar
     Gaussians with positive definite covariances can have at least
@@ -47,13 +47,23 @@ sources:
       Prior counterexample at k = 3. The m = 1 instance here gives the same
       numerical lower bound. It does not certify their specific parameters
       or assert nondegeneracy of the modes.
+  - title: "Sharp dimension growth of the maximal number of modes of Gaussian mixtures"
+    authors: ["Zhekai Pang"]
+    id: "https://arxiv.org/abs/2612.22240v1"
+    type: paper
+    location: "Theorem 1.2"
+    relationship: background
+    note: >-
+      Gives the binomial lower bound with diagonal covariances in every
+      dimension. In the plane this coincides with the earlier benchmark.
 related_formalizations: []
 
 status:
   scope: >-
     Three existence theorems for equal weights in the plane. The lifting
     result requires nonparallel directions and certified discs. The two
-    mode-count theorems require no geometric input. No claim of an exact
+    mode-count theorems require no geometric input. Theorem 1.6 and
+    Section 5 of the revised manuscript are outside the formal scope. No claim of an exact
     maximum, an upper bound, equal covariances or a higher-dimensional result.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -76,13 +86,17 @@ automation:
   notes: >-
     David Tarkenton is the human author and responsible maintainer.
     Substantial mathematical development, proof writing, drafting and
-    checking were automated. No separate human peer review is claimed.
+    checking were automated. ChatGPT proposed the analytical extension
+    and the four-component example. Codex prepared the revised LaTeX
+    manuscript and rational checks. No separate human peer review is claimed.
 
 fidelity:
   divergences: >-
     The Lean targets count distinct strict local maxima through an injection.
     The comparison with the conjectured maximum, the limiting ratio, and
-    Corollary 1.5 of the manuscript are informal consequences. Historical
+    Corollary 1.5 of the manuscript are informal consequences. Theorem 1.6,
+    the distant-line lemma and the four-component example have analytical
+    proofs only. Historical
     claims, numerical illustrations and originality are outside the proofs.
 
 review:

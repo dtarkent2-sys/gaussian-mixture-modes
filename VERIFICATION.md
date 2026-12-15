@@ -1,3 +1,24 @@
+# Verification scope · 15 December 2026
+
+The current paper contains three Lean theorems and a subsequent analytical extension. The original [proof snapshot](https://github.com/dtarkent2-sys/gaussian-mixture-modes/tree/4d077ad0ad6bd29992d42d04c264b3db383564f8) and the revised manuscript use the same Lean inputs. The historical replay and digests below cover Theorems 1.2–1.4 only.
+
+| Manuscript | Evidence |
+|---|---|
+| Theorems 1.2–1.4 | Lean statements and solutions selected by [Comparator](comparator.json) |
+| Corollary 1.5 | Direct arithmetic consequence |
+| Theorem 1.6 and Lemma 5.1 | Analytical argument in Section 5, outside Lean |
+| Section 5.1 | Explicit construction for four components, with rational checks of scalar inequalities |
+
+### Checks for this revision
+
+From the project root, run `python3 checks/verify.py` with Python 3.9 or later. It requires no extra packages. The script checks the lattice inequalities, counts for the first 100 values of $m$, the four-line scalar bounds and every pentagram disc in Table 2. For the latter it checks exact separation, a negative definite upper bound on the Hessian over the whole disc and the centre gradient bound needed for strict boundary drop.
+
+The previous text rounded the maximum gradient norm down to a strict bound of $1.1$ times $10^{-6}$. The centre numbered 13 has norm about $1.10154$ times $10^{-6}$. The revised bound is $1.11$ times $10^{-6}$, still below the threshold $10^{-5}$. The Lean certificates are unchanged.
+
+The finite checks do not certify the all-component extension. No new Lean or Comparator run is claimed for this manuscript revision.
+
+---
+
 # Local verification · 14 December 2026
 
 Lean 4.35.0 on Linux built the statement and proof targets with the pinned
