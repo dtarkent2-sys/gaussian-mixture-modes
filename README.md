@@ -2,7 +2,9 @@
 
 **David Tarkenton** · Revised December 15, 2026
 
-[Read the paper (PDF, 16 pages)](paper.pdf) · [LaTeX source](paper.tex) · [Lean statements](Challenge.lean) · [Proofs](Main.lean) · [Verification](VERIFICATION.md)
+[Read the paper (PDF, 16 pages)](paper.pdf) · [LaTeX source](paper.tex) · [Zenodo](https://zenodo.org/records/25646920) · [Lean statements](Challenge.lean) · [Proofs](Main.lean) · [Verification](VERIFICATION.md)
+
+Preprint DOI [10.5281/zenodo.25646920](https://doi.org/10.5281/zenodo.25646920)
 
 How many peaks can a mixture of $k$ planar Gaussians have? The conjectured maximum was $B(k)=k(k+1)/2$. The paper gives counterexamples for every $k\ge 3$. Put $m=\lfloor k/3\rfloor$. There is an equally weighted mixture with positive definite covariances and at least
 
