@@ -115,3 +115,5 @@ rational checks. No independent human peer review is claimed. See
 
 The [Apache-2.0 license](LICENSE) covers the Lean project. It does not extend
 to the manuscript ([PDF](paper.pdf) or [LaTeX source](paper.tex)).
+
+See [manuscript terms](LICENSE-paper.md) for the preprint. The code license is unchanged.
